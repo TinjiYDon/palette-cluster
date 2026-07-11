@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Push local tree to GitHub via API (when git://github.com HTTPS is blocked)."""
+"""Push local tree to GitHub via API (when git HTTPS to github.com is blocked)."""
 from __future__ import annotations
 
 import base64
 import json
-import mimetypes
 import os
 import subprocess
 import sys
@@ -15,26 +14,30 @@ REPO = "palette-cluster"
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", ".local"}
 COMMIT_MSG = (
-    "feat: image color clustering visualization for course homework\n\n"
-    "Ship a static Palette Cluster app with self-implemented k-means,\n"
-    "ECharts views, RGB/LAB, and local/optional LLM harmony checks."
+    "feat: publish Palette Cluster at repository root for GitHub Pages\n\n"
+    "Flatten project so index.html is at repo root; keep detailed README "
+    "and usage tutorial."
 )
 
 
 def gh_api(method: str, path: str, payload: dict | None = None) -> dict:
     cmd = ["gh", "api", "-X", method, path, "--input", "-"]
     raw = json.dumps(payload or {})
-    proc = subprocess.run(
-        cmd,
-        input=raw.encode("utf-8"),
-        capture_output=True,
-    )
+    proc = subprocess.run(cmd, input=raw.encode("utf-8"), capture_output=True)
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr.decode("utf-8", errors="replace"))
         sys.stderr.write(proc.stdout.decode("utf-8", errors="replace"))
         raise RuntimeError(f"gh api failed: {method} {path}")
     out = proc.stdout.decode("utf-8", errors="replace").strip()
     return json.loads(out) if out else {}
+
+
+def get_json(path: str) -> dict:
+    proc = subprocess.run(["gh", "api", path], capture_output=True)
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr.decode("utf-8", errors="replace"))
+        raise RuntimeError(f"gh api failed: GET {path}")
+    return json.loads(proc.stdout.decode("utf-8"))
 
 
 def iter_files(root: Path):
@@ -56,21 +59,13 @@ def create_blob(data: bytes) -> str:
     return res["sha"]
 
 
-def get_json(path: str) -> dict:
-    proc = subprocess.run(["gh", "api", path], capture_output=True)
-    if proc.returncode != 0:
-        sys.stderr.write(proc.stderr.decode("utf-8", errors="replace"))
-        raise RuntimeError(f"gh api failed: GET {path}")
-    return json.loads(proc.stdout.decode("utf-8"))
-
-
 def main() -> int:
     parent = get_json(f"repos/{OWNER}/{REPO}/git/ref/heads/main")["object"]["sha"]
     print("parent", parent)
 
-    entries = []
     files = list(iter_files(ROOT))
     print(f"uploading {len(files)} files via api.github.com ...")
+    entries = []
     for i, (path, rel) in enumerate(files, 1):
         data = path.read_bytes()
         sha = create_blob(data)
@@ -104,16 +99,19 @@ def main() -> int:
     )
     print("updated refs/heads/main")
 
-    # enable pages
     try:
-        gh_api(
-            "POST",
-            f"repos/{OWNER}/{REPO}/pages",
-            {"build_type": "legacy", "source": {"branch": "main", "path": "/"}},
-        )
-        print("pages enabled")
-    except RuntimeError as exc:
-        print("pages enable note:", exc)
+        get_json(f"repos/{OWNER}/{REPO}/pages")
+        print("pages already configured")
+    except RuntimeError:
+        try:
+            gh_api(
+                "POST",
+                f"repos/{OWNER}/{REPO}/pages",
+                {"build_type": "legacy", "source": {"branch": "main", "path": "/"}},
+            )
+            print("pages enabled")
+        except RuntimeError as exc:
+            print("pages enable note:", exc)
 
     print(f"done: https://github.com/{OWNER}/{REPO}")
     print(f"pages: https://{OWNER.lower()}.github.io/{REPO}/")
