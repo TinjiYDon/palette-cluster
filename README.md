@@ -33,10 +33,15 @@ https://tinjiydon.github.io/palette-cluster/
 
 ### 方式 B：本机预览（推荐开发/截图）
 
-需要已安装 [Node.js](https://nodejs.org/)。在项目根目录执行：
+需要已安装 [Node.js](https://nodejs.org/)。在**本仓库根目录**（含 `index.html` 的目录）执行：
 
 ```powershell
+# 若克隆的是 GitHub 仓库：
 cd palette-cluster
+
+# 若在课程本地目录（code/ + img/ 布局）：
+# cd code
+
 npx --yes serve -p 5173
 ```
 
