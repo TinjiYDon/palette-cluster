@@ -12,15 +12,15 @@
 <body>
   <div class="app">
     <header class="hero">
-      <h1 class="brand">Palette Cluster</h1>
-      <p class="tagline">
-        对图片像素做自研 K-means 聚类，用 ECharts 展示各簇均值色与像素数量；
-        支持 RGB/LAB、图表切换，以及本地/可选 LLM 配色和谐度判断。
-      </p>
+      <div class="hero-text">
+        <h1 class="brand">Palette Cluster</h1>
+        <p class="tagline">自研 K-means · ECharts · RGB/LAB · 配色和谐度</p>
+      </div>
+      <p class="footer-note">信息可视化课后大作业</p>
     </header>
 
     <div class="layout">
-      <aside class="panel">
+      <aside class="panel side-panel">
         <h2>输入与参数</h2>
 
         <div class="preview-wrap">
@@ -46,79 +46,68 @@
           <input id="kRange" type="range" min="2" max="12" value="5" />
         </div>
 
-        <div class="field">
-          <label for="colorSpace">颜色空间</label>
-          <select id="colorSpace">
-            <option value="rgb" selected>RGB</option>
-            <option value="lab">LAB</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="chartType">可视化样式</label>
-          <select id="chartType">
-            <option value="pie" selected>饼图</option>
-            <option value="bar">柱状图</option>
-            <option value="rose">玫瑰图</option>
-          </select>
+        <div class="field-row">
+          <div class="field">
+            <label for="colorSpace">颜色空间</label>
+            <select id="colorSpace">
+              <option value="rgb" selected>RGB</option>
+              <option value="lab">LAB</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="chartType">图表</label>
+            <select id="chartType">
+              <option value="pie" selected>饼图</option>
+              <option value="bar">柱状图</option>
+              <option value="rose">玫瑰图</option>
+            </select>
+          </div>
         </div>
 
         <button class="btn btn-primary" id="runBtn" type="button">运行聚类</button>
         <div class="status" id="status">就绪</div>
       </aside>
 
-      <main class="main-stack">
-        <section class="panel chart-panel">
+      <section class="panel chart-panel">
+        <div class="panel-head">
           <h2>聚类结果（均值色 × 像素数）</h2>
-          <div id="chart"></div>
           <div class="meta" id="meta">尚未分析</div>
-        </section>
+        </div>
+        <div id="chart"></div>
+        <div class="swatches" id="swatches"></div>
+      </section>
 
-        <section class="panel">
-          <h2>色板</h2>
-          <div class="swatches" id="swatches"></div>
-        </section>
+      <section class="panel harmony-panel">
+        <h2>配色和谐度</h2>
+        <p class="hint">默认本地启发式（免 Key）；可选 LLM，Key 仅存本机。</p>
 
-        <section class="panel">
-          <h2>配色和谐度</h2>
-          <p class="hint">
-            默认使用<strong>本地启发式</strong>（免 Key）。若有免费额度 Key（Groq / 硅基流动等），
-            可切换为 LLM 判断；Key 仅存本机 localStorag。
-            浏览器直连若遇 CORS，将自动回退本地分析。
-          </p>
+        <div class="field">
+          <label for="aiProvider">分析方式</label>
+          <select id="aiProvider"></select>
+        </div>
 
+        <div id="aiFields" class="ai-fields">
           <div class="field">
-            <label for="aiProvider">分析方式</label>
-            <select id="aiProvider"></select>
+            <label for="aiBase">API Base URL</label>
+            <input id="aiBase" type="text" placeholder="https://api.groq.com/openai/v1" autocomplete="off" />
           </div>
+          <div class="field">
+            <label for="aiModel">模型名</label>
+            <input id="aiModel" type="text" placeholder="llama-3.3-70b-versatile" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="aiKey">API Key</label>
+            <input id="aiKey" type="password" placeholder="仅保存在本机" autocomplete="off" />
+          </div>
+        </div>
 
-          <div id="aiFields">
-            <div class="field">
-              <label for="aiBase">API Base URL</label>
-              <input id="aiBase" type="text" placeholder="https://api.groq.com/openai/v1" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="aiModel">模型名</label>
-              <input id="aiModel" type="text" placeholder="llama-3.3-70b-versatile" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="aiKey">API Key</label>
-              <input id="aiKey" type="password" placeholder="仅保存在本机" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="aiSave" type="button">保存配置</button>
-            <button class="btn btn-secondary" id="harmonyBtn" type="button">判断配色和谐度</button>
-          </div>
-          <div class="harmony-out" id="harmonyOut">等待聚类结果…</div>
-        </section>
-      </main>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="aiSave" type="button">保存配置</button>
+          <button class="btn btn-secondary" id="harmonyBtn" type="button">判断和谐度</button>
+        </div>
+        <div class="harmony-out" id="harmonyOut">等待聚类结果…</div>
+      </section>
     </div>
-
-    <p class="footer-note">
-      信息可视化课后大作业 · 自研 K-means · ECharts ·
-    </p>
   </div>
 
   <script src="lib/echarts.min.js"></script>

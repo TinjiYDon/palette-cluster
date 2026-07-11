@@ -12,6 +12,12 @@
       window.addEventListener('resize', function () {
         if (chart) chart.resize();
       });
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(function () {
+          if (chart) chart.resize();
+        });
+        ro.observe(dom);
+      }
     }
     return chart;
   }
@@ -143,9 +149,12 @@
           textStyle: { color: '#8a94a0', fontSize: 14, fontWeight: 400 }
         }
       });
-      return;
+    } else {
+      inst.setOption(buildOption(clusters, chartType || 'pie'), true);
     }
-    inst.setOption(buildOption(clusters, chartType || 'pie'), true);
+    requestAnimationFrame(function () {
+      if (chart) chart.resize();
+    });
   }
 
   function dispose() {
