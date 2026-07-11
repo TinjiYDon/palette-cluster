@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Palette Cluster — 图片颜色聚类可视化</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <h1 class="brand">Palette Cluster</h1>
+      <p class="tagline">
+        对图片像素做自研 K-means 聚类，用 ECharts 展示各簇均值色与像素数量；
+        支持 RGB/LAB、图表切换，以及本地/可选 LLM 配色和谐度判断。
+      </p>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>输入与参数</h2>
+
+        <div class="preview-wrap">
+          <img id="preview" alt="当前图片预览" />
+        </div>
+        <canvas id="workCanvas" width="1" height="1"></canvas>
+
+        <div class="field">
+          <label for="presetImage">预设图片</label>
+          <select id="presetImage"></select>
+        </div>
+
+        <div class="field">
+          <label for="uploadImage">本地上传</label>
+          <input id="uploadImage" type="file" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <div class="row-inline">
+            <label for="kRange">聚类数 K</label>
+            <span class="k-value" id="kValue">5</span>
+          </div>
+          <input id="kRange" type="range" min="2" max="12" value="5" />
+        </div>
+
+        <div class="field">
+          <label for="colorSpace">颜色空间</label>
+          <select id="colorSpace">
+            <option value="rgb" selected>RGB</option>
+            <option value="lab">LAB</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="chartType">可视化样式</label>
+          <select id="chartType">
+            <option value="pie" selected>饼图</option>
+            <option value="bar">柱状图</option>
+            <option value="rose">玫瑰图</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="runBtn" type="button">运行聚类</button>
+        <div class="status" id="status">就绪</div>
+      </aside>
+
+      <main class="main-stack">
+        <section class="panel chart-panel">
+          <h2>聚类结果（均值色 × 像素数）</h2>
+          <div id="chart"></div>
+          <div class="meta" id="meta">尚未分析</div>
+        </section>
+
+        <section class="panel">
+          <h2>色板</h2>
+          <div class="swatches" id="swatches"></div>
+        </section>
+
+        <section class="panel">
+          <h2>配色和谐度</h2>
+          <p class="hint">
+            默认使用<strong>本地启发式</strong>（免 Key）。若有免费额度 Key（Groq / 硅基流动等），
+            可切换为 LLM 判断；Key 仅存本机 localStorag。
+            浏览器直连若遇 CORS，将自动回退本地分析。
+          </p>
+
+          <div class="field">
+            <label for="aiProvider">分析方式</label>
+            <select id="aiProvider"></select>
+          </div>
+
+          <div id="aiFields">
+            <div class="field">
+              <label for="aiBase">API Base URL</label>
+              <input id="aiBase" type="text" placeholder="https://api.groq.com/openai/v1" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="aiModel">模型名</label>
+              <input id="aiModel" type="text" placeholder="llama-3.3-70b-versatile" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="aiKey">API Key</label>
+              <input id="aiKey" type="password" placeholder="仅保存在本机" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="aiSave" type="button">保存配置</button>
+            <button class="btn btn-secondary" id="harmonyBtn" type="button">判断配色和谐度</button>
+          </div>
+          <div class="harmony-out" id="harmonyOut">等待聚类结果…</div>
+        </section>
+      </main>
+    </div>
+
+    <p class="footer-note">
+      信息可视化课后大作业 · 自研 K-means · ECharts ·
+    </p>
+  </div>
+
+  <script src="lib/echarts.min.js"></script>
+  <script src="js/color-space.js"></script>
+  <script src="js/kmeans.js"></script>
+  <script src="js/image-pipeline.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ai-harmony.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
